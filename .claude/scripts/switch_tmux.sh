@@ -24,28 +24,32 @@ resolve_switch_target() {
 if [ -f "$TARGET_FILE" ]; then
   # 状態ファイルはJSON。sourceで読み込むとファイルの中身がそのままシェルコードとして
   # 実行されてしまうため、許可したキーだけをjqで取り出して変数に入れる。
-  STATE_TSV=$(jq -r '[.tmux_target_session,
-                      .tmux_target_window,
-                      .tmux_target_window_name,
-                      .tmux_target_pane,
-                      .tmux_target_dir,
-                      .tmux_client_tty,
-                      .iterm_session_uuid]
-                     | map(if type == "string" then . else "" end)
-                     | @tsv' "$TARGET_FILE" 2>> "$LOG_FILE")
+  # 区切り文字にタブを使うと、readはタブを空白扱いして連続する区切りを1つにまとめるため
+  # 空フィールドが詰められて値がずれる（tmux外の通知ではUUIDがsession欄に入ってしまう）。
+  # 空白扱いされないUnit Separator(\x1f)で区切り、値中の制御文字は取り除いておく。
+  FIELD_SEPARATOR=$'\x1f'
+  STATE_FIELDS=$(jq -r '[.tmux_target_session,
+                         .tmux_target_window,
+                         .tmux_target_window_name,
+                         .tmux_target_pane,
+                         .tmux_target_dir,
+                         .tmux_client_tty,
+                         .iterm_session_uuid]
+                        | map(if type == "string" then gsub("[\u0000-\u001f]"; "") else "" end)
+                        | join("\u001f")' "$TARGET_FILE" 2>> "$LOG_FILE")
 
-  if [ -z "$STATE_TSV" ]; then
+  if [ -z "$STATE_FIELDS" ]; then
     echo "Invalid or unreadable state file: $TARGET_FILE" >> "$LOG_FILE"
     exit 1
   fi
 
-  IFS=$'\t' read -r TMUX_TARGET_SESSION \
+  IFS="$FIELD_SEPARATOR" read -r TMUX_TARGET_SESSION \
                    TMUX_TARGET_WINDOW \
                    TMUX_TARGET_WINDOW_NAME \
                    TMUX_TARGET_PANE \
                    TMUX_TARGET_DIR \
                    TMUX_CLIENT_TTY \
-                   ITERM_SESSION_UUID <<< "$STATE_TSV"
+                   ITERM_SESSION_UUID <<< "$STATE_FIELDS"
 
   echo "Target: ${TMUX_TARGET_SESSION}:${TMUX_TARGET_WINDOW}, TTY: ${TMUX_CLIENT_TTY}" >> "$LOG_FILE"
 

@@ -81,12 +81,16 @@ if [ -n "$TMUX" ]; then
   # ユーザーが別ウィンドウを見ている間に通知が出ると誤ったウィンドウが記録されてしまう。
   # フックが継承している $TMUX_PANE を明示指定して、Claude Codeが動いているpaneを確実に指す。
   TMUX_TARGET_SPEC="${TMUX_PANE:-}"
+  # タブ区切りだとreadが連続タブを1つにまとめ、ウィンドウ名が空のときに値がずれるため
+  # 空白扱いされないUnit Separator(\x1f)で区切る
+  FIELD_SEPARATOR=$'\x1f'
+  TMUX_INFO_FORMAT="#S${FIELD_SEPARATOR}#I${FIELD_SEPARATOR}#W${FIELD_SEPARATOR}#D"
   if [ -n "$TMUX_TARGET_SPEC" ]; then
-    TMUX_INFO=$(tmux display-message -p -t "$TMUX_TARGET_SPEC" '#S'$'\t''#I'$'\t''#W'$'\t''#D')
+    TMUX_INFO=$(tmux display-message -p -t "$TMUX_TARGET_SPEC" "$TMUX_INFO_FORMAT")
   else
-    TMUX_INFO=$(tmux display-message -p '#S'$'\t''#I'$'\t''#W'$'\t''#D')
+    TMUX_INFO=$(tmux display-message -p "$TMUX_INFO_FORMAT")
   fi
-  IFS=$'\t' read -r TMUX_SESSION TMUX_WINDOW TMUX_WINDOW_NAME TMUX_PANE_ID <<< "$TMUX_INFO"
+  IFS="$FIELD_SEPARATOR" read -r TMUX_SESSION TMUX_WINDOW TMUX_WINDOW_NAME TMUX_PANE_ID <<< "$TMUX_INFO"
 
   # tmux情報をpaneごとに一意なファイルに保存（switch_tmux.shが読み込む）
   # ウィンドウ番号は変動するのでファイル名にも不変なpane IDを使う
