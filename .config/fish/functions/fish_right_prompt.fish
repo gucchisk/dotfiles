@@ -4,12 +4,12 @@
 function fish_right_prompt -d 'Display right prompt on first line with newline cursor'
     # Import bobthefish's helper functions and settings
     set -l __bobthefish_left_arrow_glyph \uE0B3
-    if [ "$theme_powerline_fonts" = "no" -a "$theme_nerd_fonts" != "yes" ]
+    if [ "$theme_powerline_fonts" = no -a "$theme_nerd_fonts" != yes ]
         set __bobthefish_left_arrow_glyph '<'
     end
 
     # When using newline cursor, we want to display the right prompt on the previous line
-    if [ "$theme_newline_cursor" = "yes" ] || [ "$theme_newline_cursor" = "clean" ]
+    if [ "$theme_newline_cursor" = yes ] || [ "$theme_newline_cursor" = clean ]
         # Save cursor position and move up one line
         echo -en "\e7\e[1A"
 
@@ -17,7 +17,7 @@ function fish_right_prompt -d 'Display right prompt on first line with newline c
         set -l right_prompt_content ""
 
         # Add command duration if available
-        if [ "$theme_display_cmd_duration" != "no" ] && [ -n "$CMD_DURATION" ] && [ "$CMD_DURATION" -ge 100 ]
+        if [ "$theme_display_cmd_duration" != no ] && [ -n "$CMD_DURATION" ] && [ "$CMD_DURATION" -ge 100 ]
             if [ "$CMD_DURATION" -lt 5000 ]
                 set right_prompt_content "$CMD_DURATION"ms
             else if [ "$CMD_DURATION" -lt 60000 ]
@@ -28,13 +28,13 @@ function fish_right_prompt -d 'Display right prompt on first line with newline c
                 set right_prompt_content (math -s2 "$CMD_DURATION/3600000")h
             end
 
-            if [ "$theme_display_date" != "no" ]
+            if [ "$theme_display_date" != no ]
                 set right_prompt_content "$right_prompt_content $__bobthefish_left_arrow_glyph"
             end
         end
 
         # Add timestamp
-        if [ "$theme_display_date" != "no" ]
+        if [ "$theme_display_date" != no ]
             set -q theme_date_format; or set -l theme_date_format "+%c"
             set -l timestamp (LC_TIME=C date $theme_date_format)
             set right_prompt_content "$right_prompt_content $timestamp"
@@ -59,22 +59,22 @@ function fish_right_prompt -d 'Display right prompt on first line with newline c
         set_color $fish_color_autosuggestion
 
         # Command duration
-        if [ "$theme_display_cmd_duration" != "no" ] && [ -n "$CMD_DURATION" ] && [ "$CMD_DURATION" -ge 100 ]
+        if [ "$theme_display_cmd_duration" != no ] && [ -n "$CMD_DURATION" ] && [ "$CMD_DURATION" -ge 100 ]
             if [ "$CMD_DURATION" -lt 5000 ]
-                echo -ns $CMD_DURATION 'ms'
+                echo -ns $CMD_DURATION ms
             else if [ "$CMD_DURATION" -lt 60000 ]
-                echo -ns (math -s1 "$CMD_DURATION/1000") 's'
+                echo -ns (math -s1 "$CMD_DURATION/1000") s
             else if [ "$CMD_DURATION" -lt 3600000 ]
-                echo -ns (math -s1 "$CMD_DURATION/60000") 'm'
+                echo -ns (math -s1 "$CMD_DURATION/60000") m
             else
-                echo -ns (math -s2 "$CMD_DURATION/3600000") 'h'
+                echo -ns (math -s2 "$CMD_DURATION/3600000") h
             end
 
-            [ "$theme_display_date" = "no" ]; or echo -ns ' ' $__bobthefish_left_arrow_glyph
+            [ "$theme_display_date" = no ]; or echo -ns ' ' $__bobthefish_left_arrow_glyph
         end
 
         # Timestamp
-        if [ "$theme_display_date" != "no" ]
+        if [ "$theme_display_date" != no ]
             set -q theme_date_format; or set -l theme_date_format "+%c"
             echo -n ' '
             LC_TIME=C date $theme_date_format
