@@ -125,12 +125,15 @@
 ;; jq
 (load "jq")
 
+;; magit
+(load "magit-conf")
+
 ;; claude
 (load "claude")
 (load "claude-ide")
 
-;; magit
-(load "magit-conf")
-
 ;; agent-shell
 (load "agent-shell-conf")
+
+;; codex
+(load "codex")
