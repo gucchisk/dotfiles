@@ -1,0 +1,18 @@
+name: lint fish script
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+jobs:
+  fish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: install-fish
+        uses: fish-actions/install-fish@v1.2.0
+      - name: lint
+        run: |
+          fish --no-execute .config/fish/conf.d/*.fish
+          fish_indent .config/fish/conf.d/*.fish
+          fish --no-execute .config/fish/functions/*.fish
+          fish_indent .config/fish/functions/*.fish
