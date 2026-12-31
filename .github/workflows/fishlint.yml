@@ -8,7 +8,6 @@ jobs:
   fish:
     runs-on: ubuntu-latest
     steps:
-      - name: install-fish
       - uses: actions/checkout@v4
       - name: install-fish
         uses: fish-actions/install-fish@v1.2.0
