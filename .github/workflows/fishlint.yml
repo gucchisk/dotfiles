@@ -11,6 +11,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: install-fish
         uses: fish-actions/install-fish@v1.2.0
+      - name: fish version
+        run: |
+          fish --version
       - name: lint
         shell: fish {0}
         run: |
