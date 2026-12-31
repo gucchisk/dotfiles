@@ -12,6 +12,7 @@ jobs:
       - name: install-fish
         uses: fish-actions/install-fish@v1.2.0
       - name: lint
+        shell: fish {0}
         run: |
           for f in .config/fish/conf.d/*.fish .config/fish/functions/*.fish; fish --no-execute $f; or exit 1; end
           fish_indent --check .config/fish/conf.d/*.fish .config/fish/functions/*.fish
