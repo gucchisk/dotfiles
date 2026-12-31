@@ -4,4 +4,3 @@ if [ -d /usr/local/opt/emsdk ]
     eval ($emsdk_dir/emsdk construct_env 2> /dev/null)
     set -e -l emsdk_dir
 end
-
