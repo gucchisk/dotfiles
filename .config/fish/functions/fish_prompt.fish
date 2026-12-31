@@ -319,7 +319,6 @@ function __bobthefish_git_stashed -S -d 'Print the stashed state for the current
     end
 end
 
-
 # ==============================
 # Segment functions
 # ==============================
@@ -421,7 +420,6 @@ function __bobthefish_finish_segments -S -d 'Close open prompt segments'
     set __bobthefish_current_bg
 end
 
-
 # ==============================
 # Status segment
 # ==============================
@@ -506,7 +504,6 @@ function __bobthefish_prompt_status -S -a last_status -d 'Display flags for a no
         end
     end
 end
-
 
 # ==============================
 # Container and VM segments
@@ -660,7 +657,6 @@ function __bobthefish_prompt_k8s_context -S -d 'Show current Kubernetes context'
     echo -ns $segment ' '
 end
 
-
 # ==============================
 # Cloud Tools
 # ==============================
@@ -692,7 +688,6 @@ function __bobthefish_prompt_aws_vault_profile -S -d 'Show AWS Vault profile'
     __bobthefish_start_segment $status_color
     echo -ns $segment ' '
 end
-
 
 # ==============================
 # User / hostname info segments
@@ -752,7 +747,6 @@ function __bobthefish_prompt_user -S -d 'Display current user and hostname'
     or set -q display_hostname
     and echo -ns ' '
 end
-
 
 # ==============================
 # Virtual environment segments
@@ -1278,7 +1272,6 @@ function __bobthefish_closest_parent -S
     end
 end
 
-
 # ==============================
 # Apply theme
 # ==============================
@@ -1329,7 +1322,6 @@ function fish_prompt -d 'bobthefish, a fish theme optimized for awesome'
     __bobthefish_prompt_virtualfish
     __bobthefish_prompt_virtualgo
     __bobthefish_prompt_node
-
 
     # VCS
     set -l git_root_dir (__bobthefish_git_project_dir $real_pwd)
